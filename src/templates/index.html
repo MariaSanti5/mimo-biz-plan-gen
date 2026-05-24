@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📊 AI Business Plan Generator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#4facfe 0%,#00f2fe 100%);min-height:100vh;padding:20px}
+.container{max-width:800px;margin:0 auto}
+h1{color:#fff;text-align:center;font-size:2.2em;margin-bottom:10px;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+.subtitle{color:rgba(255,255,255,.85);text-align:center;margin-bottom:30px}
+.card{background:#fff;border-radius:16px;padding:30px;margin-bottom:20px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+label{display:block;font-weight:600;margin-bottom:6px;color:#333}
+textarea,input,select{width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:#4facfe}
+textarea{resize:vertical;min-height:80px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.btn{background:linear-gradient(135deg,#4facfe,#00f2fe);color:#fff;border:none;padding:14px 28px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;width:100%;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.result{background:#f0f9ff;border-radius:12px;padding:20px;margin-top:20px;border-left:4px solid #4facfe}
+.result h3{color:#4facfe;margin-bottom:10px}
+.result pre{white-space:pre-wrap;font-family:inherit;line-height:1.6}
+.loading{text-align:center;padding:30px;color:#4facfe;font-size:1.1em}
+.hidden{display:none}
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.swot-cell{padding:15px;border-radius:10px;background:#fff}
+.swot-cell h4{margin-bottom:8px;font-size:.9em}
+.swot-cell ul{padding-left:18px;font-size:.9em}
+.swot-s{border-left:4px solid #22c55e}
+.swot-w{border-left:4px solid #ef4444}
+.swot-o{border-left:4px solid #3b82f6}
+.swot-t{border-left:4px solid #f59e0b}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>📊 AI Business Plan Generator</h1>
+<p class="subtitle">Powered by MiMo V2.5 — Create comprehensive business plans in minutes</p>
+<div class="card">
+<label>Business Idea</label>
+<textarea id="idea" placeholder="Describe your business idea..."></textarea>
+<div class="row" style="margin-top:15px">
+<div><label>Target Market</label><input id="target" placeholder="e.g., Small businesses, Millennials"></div>
+<div><label>Initial Budget ($)</label><input id="budget" type="number" value="50000"></div>
+</div>
+<div class="row" style="margin-top:15px">
+<div><label>Industry</label><input id="industry" placeholder="e.g., FinTech, Healthcare"></div>
+<div><label>Mode</label><select id="mode">
+<option value="plan">Full Business Plan</option>
+<option value="swot">SWOT Analysis</option>
+<option value="financials">Financial Projections</option>
+</select></div>
+</div>
+<button class="btn" onclick="generate()" style="margin-top:15px">✨ Generate Business Plan</button>
+<div id="result" class="result hidden"></div>
+<div id="loading" class="loading hidden">⏳ Creating your business plan...</div>
+</div>
+</div>
+<script>
+async function generate(){
+const idea=document.getElementById('idea').value;
+if(!idea.trim()){alert('Please describe your business idea');return;}
+document.getElementById('loading').classList.remove('hidden');
+document.getElementById('result').classList.add('hidden');
+try{
+const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({idea,target:document.getElementById('target').value,budget:document.getElementById('budget').value,industry:document.getElementById('industry').value,mode:document.getElementById('mode').value})});
+const data=await res.json();
+const el=document.getElementById('result');
+if(data.swot){
+const s=data.swot;
+el.innerHTML='<h3>📊 SWOT Analysis</h3><div class="swot-grid">'+
+`<div class="swot-cell swot-s"><h4>💪 Strengths</h4><ul>${(s.strengths||[]).map(i=>`<li>${i}</li>`).join('')}</ul></div>`+
+`<div class="swot-cell swot-w"><h4>⚠️ Weaknesses</h4><ul>${(s.weaknesses||[]).map(i=>`<li>${i}</li>`).join('')}</ul></div>`+
+`<div class="swot-cell swot-o"><h4>🌟 Opportunities</h4><ul>${(s.opportunities||[]).map(i=>`<li>${i}</li>`).join('')}</ul></div>`+
+`<div class="swot-cell swot-t"><h4>🔥 Threats</h4><ul>${(s.threats||[]).map(i=>`<li>${i}</li>`).join('')}</ul></div></div>`;
+}else{el.innerHTML='<h3>📊 Business Plan</h3><pre>'+JSON.stringify(data,null,2)+'</pre>';}
+el.classList.remove('hidden');
+}catch(e){alert('Error: '+e.message);}
+finally{document.getElementById('loading').classList.add('hidden');}
+}
+</script>
+</body>
+</html>
